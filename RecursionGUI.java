@@ -252,6 +252,29 @@ public class RecursionGUI extends JFrame{
         return fileChooser;
     }
 
+    //Loads a Java file selected from the welcome screen
+    public void loadJavaFile(File selectedFile) {
+        try {
+            String sourceCode = Files.readString(selectedFile.toPath());
+
+            codeEditor.setText(sourceCode);
+            codeEditor.setCaretPosition(0);
+
+            currentFile = selectedFile;
+
+            fileStatus.setText("Loaded: " + currentFile.getName());
+
+            setTitle("Recursion Explanator - " + currentFile.getName());
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Could not open selected file:\n" + ex.getMessage(),
+                "File Error",
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
     //Opens the file chooser and loads the selected Java file
     private void openJavaFile(){
         JFileChooser fileChooser = createJavaFileChooser();

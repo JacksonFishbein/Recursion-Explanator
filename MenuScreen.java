@@ -1,5 +1,6 @@
 import javax.swing.*;
 import java.awt.*;
+import java.io.File;
 
 public class MenuScreen extends JFrame {
 
@@ -48,15 +49,14 @@ public class MenuScreen extends JFrame {
         newProjectButton.setMaximumSize(new Dimension(220, 45));
         newProjectButton.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        //temp button holder
-        newProjectButton.addActionListener(e ->
-            JOptionPane.showMessageDialog(
-                this,
-                "New Project button clicked!",
-                "New Project",
-                JOptionPane.INFORMATION_MESSAGE
-            )
-        );
+        //Open the main GUI with a blank workspace
+        newProjectButton.addActionListener(e -> {
+            RecursionGUI gui = new RecursionGUI();
+            gui.setVisible(true);
+
+            //close the menu screen
+            dispose();
+        });
         
         //Open Existing File button
         JButton openFileButton = new JButton("Open Existing File");
@@ -66,15 +66,31 @@ public class MenuScreen extends JFrame {
         openFileButton.setMaximumSize(new Dimension(220, 45));
         openFileButton.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        //temp button holder
-        openFileButton.addActionListener(e ->
-            JOptionPane.showMessageDialog(
-                this,
-                "Open Existing File button clicked!",
-                "Open File",
-                JOptionPane.INFORMATION_MESSAGE
-            )
-        );
+        //Open an existing Java file
+        openFileButton.addActionListener(e -> {
+            JFileChooser fileChooser = new JFileChooser();
+
+            fileChooser.setFileFilter(
+                new javax.swing.filechooser.FileNameExtensionFilter(
+                    "Java Source Files (*.java)",
+                    "java"
+                )
+            );
+
+            int result = fileChooser.showOpenDialog(this);
+
+            if (result == JFileChooser.APPROVE_OPTION) {
+                File selectedFile = fileChooser.getSelectedFile();
+
+                RecursionGUI gui = new RecursionGUI();
+
+                gui.loadJavaFile(selectedFile);
+                gui.setVisible(true);
+
+                //Close the menu screen
+                dispose();
+            }
+        });
 
         //Exit button
         JButton exitButton = new JButton("Exit");
