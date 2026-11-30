@@ -18,16 +18,58 @@ public class MenuScreen extends JFrame {
         //Main windown layout
         setLayout(new BorderLayout());
 
+        //Main welcome panel
+        JPanel mainPanel = new JPanel();
+        mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
+
         //Application title
-        JLabel titleLabel = new JLabel(
-            "Recursion Explanator",
-            SwingConstants.CENTER
+        JLabel titleLabel = new JLabel("Recursion Explanator");
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 36));
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        //Welcome message
+        JLabel welcomeLabel = new JLabel("Welcome!");
+        welcomeLabel.setFont(new Font("Arial", Font.PLAIN, 24));
+        welcomeLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        //Application description
+        JLabel descriptionLabel = new JLabel(
+            "Help better understand and visualize recursive programs"
         );
 
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 36));
+        descriptionLabel.setFont(new Font("Arial", Font.PLAIN, 16));
+        descriptionLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        //Add title to window
-        add(titleLabel, BorderLayout.CENTER);
+        //New Project button
+        JButton newProjectButton = new JButton("New Project");
+
+        newProjectButton.setFont(new Font("Arial", Font.PLAIN, 16));
+        newProjectButton.setPreferredSize(new Dimension(220, 45));
+        newProjectButton.setMaximumSize(new Dimension(220, 45));
+        newProjectButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        newProjectButton.addActionListener(e ->
+            JOptionPane.showMessageDialog(
+                this,
+                "New Project button clicked!",
+                "New Project",
+                JOptionPane.INFORMATION_MESSAGE
+            )
+        );
+
+        //Add compoents to the panel
+        mainPanel.add(Box.createVerticalGlue());
+        mainPanel.add(titleLabel);
+        mainPanel.add(Box.createVerticalStrut(20));
+        mainPanel.add(welcomeLabel);
+        mainPanel.add(Box.createVerticalStrut(10));
+        mainPanel.add(descriptionLabel);
+        mainPanel.add(Box.createVerticalStrut(40));
+        mainPanel.add(newProjectButton);
+        mainPanel.add(Box.createVerticalGlue());
+
+        //Add panel to the window
+        add(mainPanel, BorderLayout.CENTER);
     }
 
     public static void main(String[] args) {
