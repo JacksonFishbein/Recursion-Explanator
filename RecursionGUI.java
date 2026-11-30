@@ -4,6 +4,8 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.List;
+import java.awt.Color;
 
 public class RecursionGUI extends JFrame{
     //Main GUI window  dimensions
@@ -19,6 +21,8 @@ public class RecursionGUI extends JFrame{
     private JSplitPane workspaceSplitPane;
     private JSplitPane mainSplitPane;
 
+    //Dark Mode Toggle
+    private boolean darkMode = false;
 
     private File currentFile; //tracks the open Java File
     
@@ -34,7 +38,7 @@ public class RecursionGUI extends JFrame{
 
         //Application Title
         JLabel title = new JLabel(
-            "Recusion Explanator", SwingConstants.CENTER
+            "Recursion Explanator", SwingConstants.CENTER
         );
 
         title.setFont(new Font("Arial", Font.BOLD, 28));
@@ -127,13 +131,94 @@ public class RecursionGUI extends JFrame{
         add(fileStatus, BorderLayout.SOUTH);
     }
 
+    private void runProgram() {
+        String sourceCode = codeEditor.getText();
+
+        if (sourceCode.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter or open Java code first.",
+                    "No Code",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        consoleOutput.setText("Starting Program...\n");
+
+        SwingWorker<Void, String> worker = new SwingWorker<Void, String>() {
+
+            @Override
+            protected Void doInBackground() throws Exception {
+
+                publish("=== Analyzing Recursive Methods ===");
+
+                RecursionExplanator.analyzeCode(
+                        sourceCode,
+                        line -> publish(line)
+                );
+
+                publish("");
+                publish("=== Running Your Program ===");
+
+                RunInputProgram.run(
+                        sourceCode,
+                        line -> publish(line)
+                );
+
+                publish("");
+                publish("=== Program Finished ===");
+
+                return null;
+            }
+
+            @Override
+            protected void process(java.util.List<String> chunks) {
+                for (String line : chunks) {
+                    consoleOutput.append(line + "\n");
+                }
+            }
+            //Trying to find where it is having error
+            @Override
+            protected void done() {
+                try {
+                    get();
+                } catch (Exception e) {
+                    consoleOutput.append(
+                            "\nERROR: " + e.getCause() + "\n"
+                    );
+                }
+            }
+        };
+        worker.execute();
+    }
     //Toolbar for File Controls
     private JPanel createToolbar() {
-        JPanel toolbar = new JPanel(
-            new FlowLayout(FlowLayout.LEFT, 10, 10)
-        );
+        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
 
-        //Java File access buttons
+        // Run and recursion control buttons
+        JButton runButton = new JButton("Run Program");
+        JButton nextStepButton = new JButton("Next Step");
+        JButton continueButton = new JButton("Continue");
+        JButton themeButton = new JButton("Dark Mode");
+
+        runButton.addActionListener(e -> runProgram());
+        nextStepButton.addActionListener(e -> RunInputProgram.sendNextStep());
+        continueButton.addActionListener(e -> RunInputProgram.continueAutomatically());
+
+        // Toggle between light and dark mode
+        themeButton.addActionListener(e -> {
+            darkMode = !darkMode;
+            themeButton.setText(darkMode ? "Light Mode" : "Dark Mode");
+            applyTheme();
+        });
+
+        toolbar.add(runButton);
+        toolbar.add(nextStepButton);
+        toolbar.add(continueButton);
+        toolbar.add(themeButton);
+
+        // Java File access buttons
         JButton openButton = new JButton("Open Java File");
         JButton saveButton = new JButton("Save File");
         JButton clearButton = new JButton("Clear Editor");
@@ -286,5 +371,60 @@ public class RecursionGUI extends JFrame{
                 });
             });
         });
+    }
+    //Logic for dark mode switch
+
+    private void applyTheme() {
+        Color background;
+        Color foreground;
+        Color editorBackground;
+        Color consoleBackground;
+
+        if (darkMode) {
+            background = new Color(45, 45, 48);
+            foreground = new Color(230, 230, 230);
+            editorBackground = new Color(30, 30, 30);
+            consoleBackground = new Color(25, 25, 25);
+        } else {
+            background = new Color(238, 238, 238);
+            foreground = Color.BLACK;
+            editorBackground = Color.WHITE;
+            consoleBackground = Color.WHITE;
+        }
+
+        // Apply general theme first
+        updateComponentTheme(getContentPane(), background, foreground);
+
+        // Apply specific editor and console colors afterward
+        codeEditor.setBackground(editorBackground);
+        codeEditor.setForeground(foreground);
+        codeEditor.setCaretColor(foreground);
+
+        consoleOutput.setBackground(consoleBackground);
+        consoleOutput.setForeground(foreground);
+        consoleOutput.setCaretColor(foreground);
+
+        if (fileStatus != null) {
+            fileStatus.setForeground(foreground);
+        }
+
+        revalidate();
+        repaint();
+    }
+
+    private void updateComponentTheme(java.awt.Container container, Color background, Color foreground) {
+        for (java.awt.Component component : container.getComponents()) {
+            component.setBackground(background);
+            component.setForeground(foreground);
+
+            if (component instanceof JButton) {
+                ((JButton) component).setForeground(foreground);
+                ((JButton) component).setOpaque(true);
+            }
+
+            if (component instanceof java.awt.Container) {
+                updateComponentTheme((java.awt.Container) component, background, foreground);
+            }
+        }
     }
 }
