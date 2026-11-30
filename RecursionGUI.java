@@ -16,6 +16,7 @@ public class RecursionGUI extends JFrame{
     private JTextArea codeEditor;
     private JLabel fileStatus;
     private JTextArea consoleOutput;
+    private JScrollPane consoleScrollPane;
 
     //Split Panes
     private JSplitPane workspaceSplitPane;
@@ -104,7 +105,7 @@ public class RecursionGUI extends JFrame{
         consoleOutput.setEditable(false);
         consoleOutput.setText("Program output will appear here");
 
-        JScrollPane consoleScrollPane = new JScrollPane(consoleOutput);
+        consoleScrollPane = new JScrollPane(consoleOutput);
 
         consoleScrollPane.setBorder(
             BorderFactory.createTitledBorder("Console Output")
@@ -379,30 +380,67 @@ public class RecursionGUI extends JFrame{
         Color foreground;
         Color editorBackground;
         Color consoleBackground;
+        Color buttonBackground;
 
         if (darkMode) {
+            //Darkmode Theme Colors
             background = new Color(45, 45, 48);
-            foreground = new Color(230, 230, 230);
+            foreground = new Color(240, 240, 240);
             editorBackground = new Color(30, 30, 30);
             consoleBackground = new Color(25, 25, 25);
+            buttonBackground = new Color(65, 65, 70);
         } else {
+            //Lightmode Theme Colors
             background = new Color(238, 238, 238);
             foreground = Color.BLACK;
             editorBackground = Color.WHITE;
             consoleBackground = Color.WHITE;
+            buttonBackground = new Color(225, 225, 225);
         }
 
         // Apply general theme first
-        updateComponentTheme(getContentPane(), background, foreground);
+        updateComponentTheme(getContentPane(), background, foreground, buttonBackground);
 
-        // Apply specific editor and console colors afterward
+        // Update code editor theme
         codeEditor.setBackground(editorBackground);
         codeEditor.setForeground(foreground);
         codeEditor.setCaretColor(foreground);
+        codeEditor.setSelectionColor(new Color(75, 110, 160));
+        codeEditor.setSelectedTextColor(Color.WHITE);
 
+        //Update console theme
+        consoleOutput.setUI(new javax.swing.plaf.basic.BasicTextAreaUI());
+
+        consoleOutput.setOpaque(true);
         consoleOutput.setBackground(consoleBackground);
         consoleOutput.setForeground(foreground);
         consoleOutput.setCaretColor(foreground);
+        consoleOutput.setSelectionColor(new Color(75, 110, 160));
+        consoleOutput.setSelectedTextColor(Color.WHITE);
+
+        //Update console scroll pane
+        consoleScrollPane.setOpaque(true);
+        consoleScrollPane.setBackground(background);
+        consoleScrollPane.getViewport().setOpaque(true);
+        consoleScrollPane.getViewport().setBackground(consoleBackground);
+
+        //Update Scroll bars
+        consoleScrollPane.getVerticalScrollBar().setBackground(background);
+        consoleScrollPane.getHorizontalScrollBar().setBackground(background);
+
+        //Refresh console components
+        consoleOutput.revalidate();
+        consoleOutput.repaint();
+        consoleScrollPane.revalidate();
+        consoleScrollPane.repaint();
+
+        //Update split pane dividers
+        workspaceSplitPane.setBackground(background);
+        mainSplitPane.setBackground(background);
+
+        //Update file status
+        fileStatus.setForeground(foreground);
+        fileStatus.setBackground(background);
 
         if (fileStatus != null) {
             fileStatus.setForeground(foreground);
@@ -412,18 +450,51 @@ public class RecursionGUI extends JFrame{
         repaint();
     }
 
-    private void updateComponentTheme(java.awt.Container container, Color background, Color foreground) {
+    private void updateComponentTheme(
+            java.awt.Container container, 
+            Color background, 
+            Color foreground,
+            Color buttonBackground) {
+
         for (java.awt.Component component : container.getComponents()) {
+            
+            // Apply General component colors
             component.setBackground(background);
             component.setForeground(foreground);
 
+            // Apply button theme
             if (component instanceof JButton) {
-                ((JButton) component).setForeground(foreground);
-                ((JButton) component).setOpaque(true);
+                JButton button = (JButton) component;
+
+                button.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+
+                button.setBackground(buttonBackground);
+                button.setForeground(foreground);
+                button.setOpaque(true);
+                button.setFocusPainted(false);
+                button.setContentAreaFilled(true);
+                button.setBorderPainted(true);
             }
 
+            //Update titled border
+            if (component instanceof javax.swing.JComponent) {
+                javax.swing.JComponent swingComponent = (javax.swing.JComponent) component;
+
+                if (swingComponent.getBorder() instanceof javax.swing.border.TitledBorder) {
+                    javax.swing.border.TitledBorder titledBorder = (javax.swing.border.TitledBorder) swingComponent.getBorder();
+
+                    titledBorder.setTitleColor(foreground);
+                }
+            }
+
+            //Recursively update child components
             if (component instanceof java.awt.Container) {
-                updateComponentTheme((java.awt.Container) component, background, foreground);
+                updateComponentTheme(
+                    (java.awt.Container) component,
+                    background,
+                    foreground,
+                    buttonBackground
+                );
             }
         }
     }
