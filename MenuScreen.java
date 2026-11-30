@@ -48,6 +48,7 @@ public class MenuScreen extends JFrame {
         newProjectButton.setMaximumSize(new Dimension(220, 45));
         newProjectButton.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        //temp button holder
         newProjectButton.addActionListener(e ->
             JOptionPane.showMessageDialog(
                 this,
@@ -56,6 +57,34 @@ public class MenuScreen extends JFrame {
                 JOptionPane.INFORMATION_MESSAGE
             )
         );
+        
+        //Open Existing File button
+        JButton openFileButton = new JButton("Open Existing File");
+
+        openFileButton.setFont(new Font("Arial", Font.PLAIN, 16));
+        openFileButton.setPreferredSize(new Dimension(220, 45));
+        openFileButton.setMaximumSize(new Dimension(220, 45));
+        openFileButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        //temp button holder
+        openFileButton.addActionListener(e ->
+            JOptionPane.showMessageDialog(
+                this,
+                "Open Existing File button clicked!",
+                "Open File",
+                JOptionPane.INFORMATION_MESSAGE
+            )
+        );
+
+        //Exit button
+        JButton exitButton = new JButton("Exit");
+
+        exitButton.setFont(new Font("Arial", Font.PLAIN, 16));
+        exitButton.setPreferredSize(new Dimension(220, 45));
+        exitButton.setMaximumSize(new Dimension(220, 45));
+        exitButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        exitButton.addActionListener(e -> System.exit(0));
 
         //Add compoents to the panel
         mainPanel.add(Box.createVerticalGlue());
@@ -66,6 +95,10 @@ public class MenuScreen extends JFrame {
         mainPanel.add(descriptionLabel);
         mainPanel.add(Box.createVerticalStrut(40));
         mainPanel.add(newProjectButton);
+        mainPanel.add(Box.createVerticalStrut(15));
+        mainPanel.add(openFileButton);
+        mainPanel.add(Box.createVerticalStrut(15));
+        mainPanel.add(exitButton);
         mainPanel.add(Box.createVerticalGlue());
 
         //Add panel to the window
