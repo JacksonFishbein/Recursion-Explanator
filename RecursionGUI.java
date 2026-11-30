@@ -202,10 +202,12 @@ public class RecursionGUI extends JFrame{
         JButton nextStepButton = new JButton("Next Step");
         JButton continueButton = new JButton("Continue");
         JButton themeButton = new JButton("Dark Mode");
+        JButton clearConsoleButton = new JButton("Clear Console Output");
 
         runButton.addActionListener(e -> runProgram());
         nextStepButton.addActionListener(e -> RunInputProgram.sendNextStep());
         continueButton.addActionListener(e -> RunInputProgram.continueAutomatically());
+        clearConsoleButton.addActionListener(e -> consoleOutput.setText(""));
 
         // Toggle between light and dark mode
         themeButton.addActionListener(e -> {
@@ -218,6 +220,7 @@ public class RecursionGUI extends JFrame{
         toolbar.add(nextStepButton);
         toolbar.add(continueButton);
         toolbar.add(themeButton);
+        toolbar.add(clearConsoleButton);
 
         // Java File access buttons
         JButton openButton = new JButton("Open Java File");
